@@ -497,6 +497,207 @@ bot.onText(/^\/mgd(@\w+)?/i, async (msg) => {
   bot.sendMessage(chatId, getLangReply(MGD_REPLIES, senderLanguage));
 });
 
+const STINK_REPLIES = {
+  fr: "Tu pues, va prendre ta douche 🚿",
+  en: "You stink, go take a shower 🚿",
+  es: "Hueles mal, ve a ducharte 🚿",
+  de: "Du stinkst, geh duschen 🚿",
+  ar: "انت تنتن، روح اتحمم 🚿",
+  pt: "Você cheira mal, vai tomar banho 🚿",
+  it: "Puzzi, vai a farti una doccia 🚿",
+  ru: "Ты воняешь, иди мойся 🚿",
+  nl: "Je stinkt, ga douchen 🚿",
+  tr: "Kokuyorsun, git duş al 🚿",
+  pl: "Śmierdzisz, idź się umyć 🚿",
+  zh: "你臭，去洗澡 🚿",
+  ja: "臭いから風呂入れ 🚿",
+  ko: "너 냄새 나, 가서 씻어 🚿",
+  hi: "तू बदबू मार रहा है, जा नहा 🚿",
+  ro: "Miroși urât, du-te la duș 🚿",
+  sv: "Du luktar, gå och duscha 🚿",
+  da: "Du lugter, gå og brus 🚿",
+  no: "Du lukter, gå og dusj 🚿",
+  fi: "Haiset, mene suihkuun 🚿",
+  hu: "Büdös vagy, menj zuhanyozni 🚿",
+  cs: "Smrdíš, jdi se sprchovat 🚿",
+  sk: "Smrdíš, choď sa osprchovať 🚿",
+  bg: "Вонееш, иди се изкъпи 🚿",
+  uk: "Ти смердиш, іди митися 🚿",
+  el: "Βρωμάς, πήγαινε να κάνεις μπάνιο 🚿",
+  he: "אתה מסריח, לך להתקלח 🚿",
+  id: "Kamu bau, pergi mandi 🚿",
+  ms: "Kau busuk, pergi mandi 🚿",
+  th: "แกเหม็น ไปอาบน้ำซะ 🚿",
+  vi: "Mày hôi lắm, đi tắm đi 🚿",
+};
+
+async function kickUser(chatId, userId) {
+  await bot.banChatMember(chatId, userId);
+  await bot.unbanChatMember(chatId, userId);
+}
+
+async function banUser(chatId, userId) {
+  await bot.banChatMember(chatId, userId);
+}
+
+async function checkAdminAndTarget(msg, commandName) {
+  const chatId = msg.chat.id;
+  const senderId = msg.from.id;
+  const senderLanguage = msg.from.language_code;
+
+  if (msg.chat.type === "private") {
+    bot.sendMessage(chatId, `/${commandName} only works in groups.`);
+    return null;
+  }
+
+  const isAdmin = await isBotAdmin(chatId);
+  if (!isAdmin) {
+    bot.sendMessage(chatId, "I need to be an admin to use this command.");
+    return null;
+  }
+
+  const adminCheck = await senderIsAdmin(chatId, senderId);
+  if (!adminCheck && senderId !== OWNER_ID) {
+    bot.sendMessage(chatId, "Only admins can use this command.");
+    return null;
+  }
+
+  const target = await getTargetUser(msg);
+  if (!target) {
+    bot.sendMessage(chatId, "Reply to a message or mention a user.");
+    return null;
+  }
+
+  if (!target.id) {
+    bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
+    return null;
+  }
+
+  if (isOwner(target)) {
+    bot.sendMessage(chatId, getDadReply(senderLanguage));
+    return null;
+  }
+
+  return target;
+}
+
+["sort", "getout"].forEach((cmd) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const target = await checkAdminAndTarget(msg, cmd);
+    if (!target) return;
+
+    try {
+      await kickUser(chatId, target.id);
+      bot.sendMessage(chatId, `👢 ${getDisplayName(target)} has been kicked from the group.`);
+    } catch (err) {
+      console.error(`${cmd} error:`, err.message);
+      bot.sendMessage(chatId, "Failed to kick user. Check my permissions.");
+    }
+  });
+});
+
+bot.onText(/^\/decawlis(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const target = await checkAdminAndTarget(msg, "decawlis");
+  if (!target) return;
+
+  const targetLang = target.language_code || msg.from.language_code;
+  const stinkMsg = getLangReply(STINK_REPLIES, targetLang);
+  const displayName = getDisplayName(target);
+
+  try {
+    await kickUser(chatId, target.id);
+    bot.sendMessage(chatId, `👢 ${displayName} — ${stinkMsg}`);
+  } catch (err) {
+    console.error("decawlis error:", err.message);
+    bot.sendMessage(chatId, "Failed to kick user. Check my permissions.");
+  }
+});
+
+["vazintm", "bouge"].forEach((cmd) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const target = await checkAdminAndTarget(msg, cmd);
+    if (!target) return;
+
+    const displayName = getDisplayName(target);
+    try {
+      await banUser(chatId, target.id);
+      bot.sendMessage(chatId, `🔨 ${displayName} — vazi niquer ta douce 🖕`);
+    } catch (err) {
+      console.error(`${cmd} error:`, err.message);
+      bot.sendMessage(chatId, "Failed to ban user. Check my permissions.");
+    }
+  });
+});
+
+bot.onText(/^\/ciao(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const target = await checkAdminAndTarget(msg, "ciao");
+  if (!target) return;
+
+  const displayName = getDisplayName(target);
+  try {
+    await banUser(chatId, target.id);
+    bot.sendMessage(chatId, `🚫 ${displayName} — CIAO PER SEMPRE 👋`);
+  } catch (err) {
+    console.error("ciao error:", err.message);
+    bot.sendMessage(chatId, "Failed to ban user. Check my permissions.");
+  }
+});
+
+bot.onText(/^\/help(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+
+  if (msg.chat.type !== "private") {
+    try {
+      await bot.deleteMessage(chatId, msg.message_id);
+    } catch {}
+    return bot.sendMessage(chatId, "📬 Send me /help in private chat to see all available commands.");
+  }
+
+  const helpText = `👑 *Casper's Bot — All Commands*
+
+*🔇 Mute Commands* _(reply or @mention a user)_
+/shutup — Mute user for 1 hour
+/shush — Mute user for 1 hour
+/ftg — Mute user for 1 hour
+/bec — Mute user for 1 hour
+/stopbarking — Mute user for 1 hour
+/artdejapper — Mute user for 1 hour
+
+*👢 Kick Commands* _(reply or @mention a user)_
+/sort — Kick user from group
+/getout — Kick user from group
+/decawlis — Kick + tell them they stink 🚿
+
+*🔨 Ban Commands* _(reply or @mention a user)_
+/vazintm — Ban user
+/bouge — Ban user
+/ciao — Ban user (CIAO PER SEMPRE)
+
+*⬆️ Promote*
+/levelup — Promote user to admin with "Casper's Member" title
+
+*😂 Fun Commands* _(reply or @mention a user)_
+/gay — Call someone a faggot in their language
+/lesbien — Same as /gay
+/ntm — Nik ta mère
+/fu — Tell them to f*ck themselves
+/mgd — Mtl Groups Destroyed message
+
+*👑 Owner Commands*
+/papa /pere /boss /patron /chef /owner /roi — Mention the boss @casperthe6ix
+
+*ℹ️ Info*
+/help — Show this message (private only)
+
+_Owner protection is active — commands cannot be used against @casperthe6ix._`;
+
+  bot.sendMessage(chatId, helpText, { parse_mode: "Markdown" });
+});
+
 bot.on("polling_error", (error) => {
   console.error("Polling error:", error.message);
 });
@@ -504,7 +705,5 @@ bot.on("polling_error", (error) => {
 bot.getMe().then((me) => {
   console.log(`✅ Bot started: @${me.username}`);
   console.log(`Owner protection active for ID: ${OWNER_ID}`);
-  console.log(`Mute commands: ${MUTE_COMMANDS.map(c => "/" + c).join(", ")}`);
-  console.log(`Owner commands: ${OWNER_COMMANDS.map(c => "/" + c).join(", ")}`);
-  console.log(`New commands: /levelup, /gay, /lesbien, /ntm, /fu, /mgd`);
+  console.log(`All commands loaded.`);
 });
