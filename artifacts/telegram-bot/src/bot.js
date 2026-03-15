@@ -13,6 +13,7 @@ const MUTE_COMMANDS = [
   { cmd: "bec",         reply: "Aie Bec! 🫡"                          },
   { cmd: "stopbarking", reply: "Stop Barking Bitch 🐕"                },
   { cmd: "artdejapper", reply: "Arrete d'aboyer ptit chiwawa 🐩"      },
+  { cmd: "sybau",       reply: "Shut Your Bitch Ahhh Up 🤐"           },
 ];
 
 const OWNER_COMMANDS = ["papa", "pere", "boss", "patron", "chef", "owner", "roi"];
@@ -732,6 +733,7 @@ bot.onText(/^\/help(@\w+)?/i, async (msg) => {
 /bec — "Aie Bec!" — mutes for 1 hour
 /stopbarking — "Stop Barking Bitch" — mutes for 1 hour
 /artdejapper — "Arrete d'aboyer ptit chiwawa" — mutes for 1 hour
+/sybau — "Shut Your Bitch Ahhh Up" — mutes for 1 hour
 
 ━━━━━━━━━━━━━━━━━━━━━
 🔊 <b>UNMUTE COMMANDS</b>
