@@ -589,7 +589,7 @@ async function checkAdminAndTarget(msg, commandName) {
 
     try {
       await kickUser(chatId, target.id);
-      bot.sendMessage(chatId, `👢 ${getDisplayName(target)} has been kicked from the group.`);
+      bot.sendMessage(chatId, `👢 ${getDisplayName(target)} — Get Lost Bouzin Senti 🤢`);
     } catch (err) {
       console.error(`${cmd} error:`, err.message);
       bot.sendMessage(chatId, "Failed to kick user. Check my permissions.");
@@ -608,7 +608,7 @@ bot.onText(/^\/decawlis(@\w+)?/i, async (msg) => {
 
   try {
     await kickUser(chatId, target.id);
-    bot.sendMessage(chatId, `👢 ${displayName} — ${stinkMsg}`);
+    bot.sendMessage(chatId, `👢 ${displayName} — Ta gueule pu la marde, va te brosser la yeule 🪥🤮`);
   } catch (err) {
     console.error("decawlis error:", err.message);
     bot.sendMessage(chatId, "Failed to kick user. Check my permissions.");
