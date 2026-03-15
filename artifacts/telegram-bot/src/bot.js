@@ -658,44 +658,66 @@ bot.onText(/^\/help(@\w+)?/i, async (msg) => {
   }
 
   const helpText = `👑 *Casper's Bot — All Commands*
+_Reply to a message or @mention a user to target them._
 
-*🔇 Mute Commands* _(reply or @mention a user)_
-/shutup — Mute user for 1 hour
-/shush — Mute user for 1 hour
-/ftg — Mute user for 1 hour
-/bec — Mute user for 1 hour
-/stopbarking — Mute user for 1 hour
-/artdejapper — Mute user for 1 hour
+━━━━━━━━━━━━━━━━━━━━━
+🔇 *MUTE COMMANDS*
+━━━━━━━━━━━━━━━━━━━━━
+/shutup — Silences the target for 1 hour
+/shush — Silences the target for 1 hour
+/ftg — Silences the target for 1 hour
+/bec — Silences the target for 1 hour
+/stopbarking — Tells them to stop barking & mutes for 1 hour
+/artdejapper — Mutes the target for 1 hour
 
-*👢 Kick Commands* _(reply or @mention a user)_
-/sort — Kick user from group
-/getout — Kick user from group
-/decawlis — Kick + tell them they stink 🚿
+━━━━━━━━━━━━━━━━━━━━━
+👢 *KICK COMMANDS*
+━━━━━━━━━━━━━━━━━━━━━
+/sort — Kicks the target & says "Get Lost Bouzin Senti 🤢" \\(can rejoin\\)
+/getout — Kicks the target & says "Get Lost Bouzin Senti 🤢" \\(can rejoin\\)
+/decawlis — Kicks the target & says "Ta gueule pu la marde, va te brosser la yeule 🪥🤮"
 
-*🔨 Ban Commands* _(reply or @mention a user)_
-/vazintm — Ban user
-/bouge — Ban user
-/ciao — Ban user (CIAO PER SEMPRE)
+━━━━━━━━━━━━━━━━━━━━━
+🔨 *BAN COMMANDS*
+━━━━━━━━━━━━━━━━━━━━━
+/vazintm — Permanently bans the target & says "vazi niquer ta douce 🖕"
+/bouge — Permanently bans the target & says "vazi niquer ta douce 🖕"
+/ciao — Permanently bans the target & says "CIAO PER SEMPRE 👋"
 
-*⬆️ Promote*
-/levelup — Promote user to admin with "Casper's Member" title
+━━━━━━━━━━━━━━━━━━━━━
+⬆️ *PROMOTE*
+━━━━━━━━━━━━━━━━━━━━━
+/levelup — Gives the target basic admin rights with the title "Casper's Member" 👑
 
-*😂 Fun Commands* _(reply or @mention a user)_
-/gay — Call someone a faggot in their language
-/lesbien — Same as /gay
-/ntm — Nik ta mère
-/fu — Tell them to f*ck themselves
-/mgd — Mtl Groups Destroyed message
+━━━━━━━━━━━━━━━━━━━━━
+😂 *FUN COMMANDS*
+━━━━━━━━━━━━━━━━━━━━━
+/gay — Calls the target a faggot in their own language 🏳️‍🌈
+/lesbien — Same as /gay 🏳️‍🌈
+/ntm — Sends "Nik ta mère 🤌" to the target
+/fu — Tells the target to f\\*ck themselves, in their own language 🍑
+/mgd — Sends "Mtl Groups Destroyed Owner is a small dick 🐀 Rat" in the sender's language
 
-*👑 Owner Commands*
-/papa /pere /boss /patron /chef /owner /roi — Mention the boss @casperthe6ix
+━━━━━━━━━━━━━━━━━━━━━
+👑 *OWNER COMMANDS*
+━━━━━━━━━━━━━━━━━━━━━
+/papa — Mentions the boss @casperthe6ix
+/pere — Mentions the boss @casperthe6ix
+/boss — Mentions the boss @casperthe6ix
+/patron — Mentions the boss @casperthe6ix
+/chef — Mentions the boss @casperthe6ix
+/owner — Mentions the boss @casperthe6ix
+/roi — Mentions the boss @casperthe6ix
 
-*ℹ️ Info*
-/help — Show this message (private only)
+━━━━━━━━━━━━━━━━━━━━━
+ℹ️ *INFO*
+━━━━━━━━━━━━━━━━━━━━━
+/help — Shows this command list \\(private chat only\\)
 
-_Owner protection is active — commands cannot be used against @casperthe6ix._`;
+_⚠️ Owner protection active — no command works against @casperthe6ix\\._
+_Mute/kick/ban commands require the bot to be admin in the group\\._`;
 
-  bot.sendMessage(chatId, helpText, { parse_mode: "Markdown" });
+  bot.sendMessage(chatId, helpText, { parse_mode: "MarkdownV2" });
 });
 
 bot.on("polling_error", (error) => {
