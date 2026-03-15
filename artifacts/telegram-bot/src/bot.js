@@ -7,12 +7,12 @@ const OWNER_USERNAME = "@casperthe6ix";
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
 const MUTE_COMMANDS = [
-  "shutup",
-  "shush",
-  "ftg",
-  "bec",
-  "stopbarking",
-  "artdejapper",
+  { cmd: "shutup",      reply: "Shut Your Stinkin Mouth 🤐"          },
+  { cmd: "shush",       reply: "Stop Yappin 🤫"                       },
+  { cmd: "ftg",         reply: "Ferme Ta Gueule big 😤"               },
+  { cmd: "bec",         reply: "Aie Bec! 🫡"                          },
+  { cmd: "stopbarking", reply: "Stop Barking Bitch 🐕"                },
+  { cmd: "artdejapper", reply: "Arrete d'aboyer ptit chiwawa 🐩"      },
 ];
 
 const OWNER_COMMANDS = ["papa", "pere", "boss", "patron", "chef", "owner", "roi"];
@@ -288,6 +288,26 @@ async function senderIsAdmin(chatId, senderId) {
   }
 }
 
+async function unmuteUser(chatId, userId) {
+  await bot.restrictChatMember(chatId, userId, {
+    permissions: {
+      can_send_messages: true,
+      can_send_audios: true,
+      can_send_documents: true,
+      can_send_photos: true,
+      can_send_videos: true,
+      can_send_video_notes: true,
+      can_send_voice_notes: true,
+      can_send_polls: true,
+      can_send_other_messages: true,
+      can_add_web_page_previews: true,
+      can_change_info: false,
+      can_invite_users: true,
+      can_pin_messages: false,
+    },
+  });
+}
+
 async function muteUser(chatId, userId, muteDuration = 3600) {
   const untilDate = Math.floor(Date.now() / 1000) + muteDuration;
   await bot.restrictChatMember(chatId, userId, {
@@ -311,7 +331,7 @@ async function muteUser(chatId, userId, muteDuration = 3600) {
   return untilDate;
 }
 
-MUTE_COMMANDS.forEach((cmd) => {
+MUTE_COMMANDS.forEach(({ cmd, reply }) => {
   bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
     const chatId = msg.chat.id;
     const senderId = msg.from.id;
@@ -365,7 +385,7 @@ MUTE_COMMANDS.forEach((cmd) => {
       }
 
       await muteUser(chatId, target.id);
-      bot.sendMessage(chatId, `🔇 ${getDisplayName(target)} has been muted for 1 hour.`);
+      bot.sendMessage(chatId, `🔇 ${getDisplayName(target)} — ${reply}`);
     } catch (err) {
       console.error("Mute error:", err.message);
       bot.sendMessage(chatId, "Failed to mute user. Make sure I have the right permissions.");
@@ -495,6 +515,49 @@ bot.onText(/^\/mgd(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
   bot.sendMessage(chatId, getLangReply(MGD_REPLIES, senderLanguage));
+});
+
+const UNMUTE_COMMANDS = [
+  { cmd: "talk",  reply: "You may talk but you better stay respectful 🙏" },
+  { cmd: "parle", reply: "Parle en restant respectueux 🙏"                },
+];
+
+UNMUTE_COMMANDS.forEach(({ cmd, reply }) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const senderId = msg.from.id;
+
+    if (msg.chat.type === "private") {
+      return bot.sendMessage(chatId, "This command only works in groups.");
+    }
+
+    const isAdmin = await isBotAdmin(chatId);
+    if (!isAdmin) {
+      return bot.sendMessage(chatId, "I need to be an admin to unmute users.");
+    }
+
+    const adminCheck = await senderIsAdmin(chatId, senderId);
+    if (!adminCheck && senderId !== OWNER_ID) {
+      return bot.sendMessage(chatId, "Only admins can unmute users.");
+    }
+
+    const target = await getTargetUser(msg);
+    if (!target) {
+      return bot.sendMessage(chatId, "Reply to a message or mention a user to unmute them.");
+    }
+
+    if (!target.id) {
+      return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
+    }
+
+    try {
+      await unmuteUser(chatId, target.id);
+      bot.sendMessage(chatId, `🔊 ${getDisplayName(target)} — ${reply}`);
+    } catch (err) {
+      console.error(`${cmd} error:`, err.message);
+      bot.sendMessage(chatId, "Failed to unmute user. Check my permissions.");
+    }
+  });
 });
 
 const STINK_REPLIES = {
@@ -663,12 +726,18 @@ bot.onText(/^\/help(@\w+)?/i, async (msg) => {
 ━━━━━━━━━━━━━━━━━━━━━
 🔇 <b>MUTE COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/shutup — Silences the target for 1 hour
-/shush — Silences the target for 1 hour
-/ftg — Silences the target for 1 hour
-/bec — Silences the target for 1 hour
-/stopbarking — Tells them to stop barking &amp; mutes for 1 hour
-/artdejapper — Mutes the target for 1 hour
+/shutup — "Shut Your Stinkin Mouth" — mutes for 1 hour
+/shush — "Stop Yappin" — mutes for 1 hour
+/ftg — "Ferme Ta Gueule big" — mutes for 1 hour
+/bec — "Aie Bec!" — mutes for 1 hour
+/stopbarking — "Stop Barking Bitch" — mutes for 1 hour
+/artdejapper — "Arrete d'aboyer ptit chiwawa" — mutes for 1 hour
+
+━━━━━━━━━━━━━━━━━━━━━
+🔊 <b>UNMUTE COMMANDS</b>
+━━━━━━━━━━━━━━━━━━━━━
+/talk — Unmutes the target &amp; says "You may talk but you better stay respectful"
+/parle — Unmutes the target &amp; says "Parle en restant respectueux"
 
 ━━━━━━━━━━━━━━━━━━━━━
 👢 <b>KICK COMMANDS</b>
