@@ -6,6 +6,14 @@ const OWNER_USERNAME = "@casperthe6ix";
 
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
+const lastMessageByChatId = new Map();
+
+bot.on("message", (msg) => {
+  if (!msg.from || !msg.chat || msg.chat.type === "private") return;
+  if (msg.text && msg.text.startsWith("/")) return;
+  lastMessageByChatId.set(msg.chat.id, msg.from);
+});
+
 const MUTE_COMMANDS = [
   { cmd: "shutup",      reply: "Shut Your Stinkin Mouth 🤐"          },
   { cmd: "shush",       reply: "Stop Yappin 🤫"                       },
@@ -383,6 +391,16 @@ async function banUser(chatId, userId) {
   await bot.banChatMember(chatId, userId);
 }
 
+async function getFunTarget(msg) {
+  const target = await getTargetUser(msg);
+  if (target) return target;
+  if (msg.chat.type !== "private") {
+    const prev = lastMessageByChatId.get(msg.chat.id);
+    if (prev) return prev;
+  }
+  return null;
+}
+
 async function checkAdminAndTarget(msg, commandName) {
   const chatId = msg.chat.id;
   const senderId = msg.from.id;
@@ -597,7 +615,7 @@ bot.onText(/^\/vio(@\w+)?/i, async (msg) => {
     const chatId = msg.chat.id;
     const senderLanguage = msg.from.language_code;
 
-    const target = await getTargetUser(msg);
+    const target = await getFunTarget(msg);
     if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
     if (isOwner(target)) return bot.sendMessage(chatId, getLangReply(GAY_OWNER_REPLIES, senderLanguage));
 
@@ -610,7 +628,7 @@ bot.onText(/^\/ntm(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
 
-  const target = await getTargetUser(msg);
+  const target = await getFunTarget(msg);
   if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
   if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
 
@@ -621,7 +639,7 @@ bot.onText(/^\/fu(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
 
-  const target = await getTargetUser(msg);
+  const target = await getFunTarget(msg);
   if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
   if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
 
@@ -638,7 +656,7 @@ bot.onText(/^\/pussy(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
 
-  const target = await getTargetUser(msg);
+  const target = await getFunTarget(msg);
   if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
   if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
 
@@ -649,7 +667,7 @@ bot.onText(/^\/shifta(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
 
-  const target = await getTargetUser(msg);
+  const target = await getFunTarget(msg);
   if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
   if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
 
@@ -660,7 +678,7 @@ bot.onText(/^\/cap(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
   const senderLanguage = msg.from.language_code;
 
-  const target = await getTargetUser(msg);
+  const target = await getFunTarget(msg);
   if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
   if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
 
