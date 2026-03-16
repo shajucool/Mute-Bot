@@ -14,9 +14,11 @@ const MUTE_COMMANDS = [
   { cmd: "stopbarking", reply: "Stop Barking Bitch 🐕"                },
   { cmd: "artdejapper", reply: "Arrete d'aboyer ptit chiwawa 🐩"      },
   { cmd: "sybau",       reply: "Shut Your Bitch Ahhh Up 🤐"           },
+  { cmd: "goofy",       reply: "You're Gay, you can't talk faggot 🏳️‍🌈" },
+  { cmd: "keh",         reply: "ferme ta jgole va shifter ptite sharmouta 🤡" },
 ];
 
-const OWNER_COMMANDS = ["papa", "pere", "boss", "patron", "chef", "owner", "roi"];
+const OWNER_COMMANDS = ["papa", "pere", "boss", "patron", "chef", "owner", "roi", "king"];
 
 const DAD_REPLIES = {
   fr: "Tu ne dis pas à ton père de se taire ! 😤",
@@ -189,38 +191,38 @@ const MGD_REPLIES = {
   vi: "Mtl Groups Destroyed Chủ nhóm có c*c bé 🐀 Chuột",
 };
 
-const NTM_REPLIES = {
-  fr: "Nik ta mère 🤌",
-  en: "Nik ta mère 🤌",
-  es: "Nik ta mère 🤌",
-  de: "Nik ta mère 🤌",
-  ar: "نيك أمك 🤌",
-  pt: "Nik ta mère 🤌",
-  it: "Nik ta mère 🤌",
-  ru: "Nik ta mère 🤌",
-  nl: "Nik ta mère 🤌",
-  tr: "Nik ta mère 🤌",
-  pl: "Nik ta mère 🤌",
-  zh: "Nik ta mère 🤌",
-  ja: "Nik ta mère 🤌",
-  ko: "Nik ta mère 🤌",
-  hi: "Nik ta mère 🤌",
-  ro: "Nik ta mère 🤌",
-  sv: "Nik ta mère 🤌",
-  da: "Nik ta mère 🤌",
-  no: "Nik ta mère 🤌",
-  fi: "Nik ta mère 🤌",
-  hu: "Nik ta mère 🤌",
-  cs: "Nik ta mère 🤌",
-  sk: "Nik ta mère 🤌",
-  bg: "Nik ta mère 🤌",
-  uk: "Nik ta mère 🤌",
-  el: "Nik ta mère 🤌",
-  he: "Nik ta mère 🤌",
-  id: "Nik ta mère 🤌",
-  ms: "Nik ta mère 🤌",
-  th: "Nik ta mère 🤌",
-  vi: "Nik ta mère 🤌",
+const STINK_REPLIES = {
+  fr: "Tu pues, va prendre ta douche 🚿",
+  en: "You stink, go take a shower 🚿",
+  es: "Hueles mal, ve a ducharte 🚿",
+  de: "Du stinkst, geh duschen 🚿",
+  ar: "انت تنتن، روح اتحمم 🚿",
+  pt: "Você cheira mal, vai tomar banho 🚿",
+  it: "Puzzi, vai a farti una doccia 🚿",
+  ru: "Ты воняешь, иди мойся 🚿",
+  nl: "Je stinkt, ga douchen 🚿",
+  tr: "Kokuyorsun, git duş al 🚿",
+  pl: "Śmierdzisz, idź się umyć 🚿",
+  zh: "你臭，去洗澡 🚿",
+  ja: "臭いから風呂入れ 🚿",
+  ko: "너 냄새 나, 가서 씻어 🚿",
+  hi: "तू बदबू मार रहा है, जा नहा 🚿",
+  ro: "Miroși urât, du-te la duș 🚿",
+  sv: "Du luktar, gå och duscha 🚿",
+  da: "Du lugter, gå og brus 🚿",
+  no: "Du lukter, gå og dusj 🚿",
+  fi: "Haiset, mene suihkuun 🚿",
+  hu: "Büdös vagy, menj zuhanyozni 🚿",
+  cs: "Smrdíš, jdi se sprchovat 🚿",
+  sk: "Smrdíš, choď sa osprchovať 🚿",
+  bg: "Вонееш, иди се изкъпи 🚿",
+  uk: "Ти смердиш, іди митися 🚿",
+  el: "Βρωμάς, πήγαινε να κάνεις μπάνιο 🚿",
+  he: "אתה מסריח, לך להתקלח 🚿",
+  id: "Kamu bau, pergi mandi 🚿",
+  ms: "Kau busuk, pergi mandi 🚿",
+  th: "แกเหม็น ไปอาบน้ำซะ 🚿",
+  vi: "Mày hôi lắm, đi tắm đi 🚿",
 };
 
 function getLangReply(map, languageCode) {
@@ -248,6 +250,31 @@ function isOwner(user) {
     user.id === OWNER_ID ||
     (user.username && user.username.toLowerCase() === "casperthe6ix")
   );
+}
+
+function parseDuration(text) {
+  const match = text.match(/\b(\d+)(mo|[mhdwy])\b/i);
+  if (!match) return 3600;
+  const amount = parseInt(match[1]);
+  const unit = match[2].toLowerCase();
+  const multipliers = {
+    m:  60,
+    h:  3600,
+    d:  86400,
+    w:  7 * 86400,
+    mo: 30 * 86400,
+    y:  365 * 86400,
+  };
+  return amount * (multipliers[unit] ?? 3600);
+}
+
+function formatDuration(seconds) {
+  if (seconds >= 365 * 86400) return `${Math.round(seconds / (365 * 86400))}y`;
+  if (seconds >= 30 * 86400)  return `${Math.round(seconds / (30 * 86400))}mo`;
+  if (seconds >= 7 * 86400)   return `${Math.round(seconds / (7 * 86400))}w`;
+  if (seconds >= 86400)       return `${Math.round(seconds / 86400)}d`;
+  if (seconds >= 3600)        return `${Math.round(seconds / 3600)}h`;
+  return `${Math.round(seconds / 60)}m`;
 }
 
 async function getTargetUser(msg) {
@@ -310,7 +337,7 @@ async function unmuteUser(chatId, userId) {
 }
 
 async function muteUser(chatId, userId, muteDuration = 3600) {
-  const untilDate = Math.floor(Date.now() / 1000) + muteDuration;
+  const untilDate = muteDuration === 0 ? 0 : Math.floor(Date.now() / 1000) + muteDuration;
   await bot.restrictChatMember(chatId, userId, {
     permissions: {
       can_send_messages: false,
@@ -332,268 +359,20 @@ async function muteUser(chatId, userId, muteDuration = 3600) {
   return untilDate;
 }
 
-MUTE_COMMANDS.forEach(({ cmd, reply }) => {
-  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
-    const chatId = msg.chat.id;
-    const senderId = msg.from.id;
-    const senderLanguage = msg.from.language_code;
-
-    if (msg.chat.type === "private") {
-      const target = await getTargetUser(msg);
-      if (!target) {
-        return bot.sendMessage(chatId, "Reply to a message or mention a user to use this command.");
-      }
-      if (isOwner(target)) {
-        return bot.sendMessage(chatId, getDadReply(senderLanguage));
-      }
-      return bot.sendMessage(chatId, "This mute command only works in groups.");
-    }
-
-    const isAdmin = await isBotAdmin(chatId);
-    if (!isAdmin) {
-      return bot.sendMessage(chatId, "I need to be an admin with permission to restrict users to mute people.");
-    }
-
-    const target = await getTargetUser(msg);
-
-    if (!target) {
-      return bot.sendMessage(chatId, "Reply to a message or mention a user to mute them.");
-    }
-
-    if (isOwner(target)) {
-      return bot.sendMessage(chatId, getDadReply(senderLanguage));
-    }
-
-    if (target.id === senderId) {
-      return bot.sendMessage(chatId, "You can't mute yourself!");
-    }
-
-    try {
-      const me = await bot.getMe();
-      if (target.id === me.id) {
-        return bot.sendMessage(chatId, "I can't mute myself!");
-      }
-    } catch {}
-
-    if (!target.id) {
-      return bot.sendMessage(chatId, "Could not find user to mute. Make sure they have interacted in this group.");
-    }
-
-    try {
-      const adminCheck = await senderIsAdmin(chatId, senderId);
-      if (!adminCheck && senderId !== OWNER_ID) {
-        return bot.sendMessage(chatId, "Only admins can use mute commands.");
-      }
-
-      await muteUser(chatId, target.id);
-      bot.sendMessage(chatId, `🔇 ${getDisplayName(target)} — ${reply}`);
-    } catch (err) {
-      console.error("Mute error:", err.message);
-      bot.sendMessage(chatId, "Failed to mute user. Make sure I have the right permissions.");
-    }
+async function demoteUser(chatId, userId) {
+  await bot.promoteChatMember(chatId, userId, {
+    can_manage_chat: false,
+    can_delete_messages: false,
+    can_restrict_members: false,
+    can_pin_messages: false,
+    can_manage_video_chats: false,
+    can_post_messages: false,
+    can_edit_messages: false,
+    can_promote_members: false,
+    can_change_info: false,
+    can_invite_users: false,
   });
-});
-
-OWNER_COMMANDS.forEach((cmd) => {
-  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
-    const chatId = msg.chat.id;
-    bot.sendMessage(chatId, `👑 That's ${OWNER_USERNAME} — the boss, the legend, the king!`);
-  });
-});
-
-bot.onText(/^\/levelup(@\w+)?/i, async (msg) => {
-  const chatId = msg.chat.id;
-  const senderId = msg.from.id;
-  const senderLanguage = msg.from.language_code;
-
-  if (msg.chat.type === "private") {
-    return bot.sendMessage(chatId, "This command only works in groups.");
-  }
-
-  const isAdmin = await isBotAdmin(chatId);
-  if (!isAdmin) {
-    return bot.sendMessage(chatId, "I need to be an admin to promote users.");
-  }
-
-  const adminCheck = await senderIsAdmin(chatId, senderId);
-  if (!adminCheck && senderId !== OWNER_ID) {
-    return bot.sendMessage(chatId, "Only admins can use /levelup.");
-  }
-
-  const target = await getTargetUser(msg);
-  if (!target) {
-    return bot.sendMessage(chatId, "Reply to a message or mention a user to promote them.");
-  }
-
-  if (!target.id) {
-    return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
-  }
-
-  try {
-    await bot.promoteChatMember(chatId, target.id, {
-      can_manage_chat: true,
-      can_delete_messages: true,
-      can_restrict_members: true,
-      can_pin_messages: true,
-      can_manage_video_chats: false,
-      can_post_messages: false,
-      can_edit_messages: false,
-      can_promote_members: false,
-    });
-
-    try {
-      await bot.setChatAdministratorCustomTitle(chatId, target.id, "Casper's Member");
-    } catch (titleErr) {
-      console.log("Could not set title:", titleErr.message);
-    }
-
-    const displayName = getDisplayName(target);
-    bot.sendMessage(chatId, `⬆️ ${displayName} has been promoted to admin with the title "Casper's Member" 👑`);
-  } catch (err) {
-    console.error("Levelup error:", err.message);
-    bot.sendMessage(chatId, "Failed to promote user. Make sure I have admin promotion rights.");
-  }
-});
-
-["gay", "lesbien"].forEach((cmd) => {
-  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
-    const chatId = msg.chat.id;
-    const senderLanguage = msg.from.language_code;
-
-    const target = await getTargetUser(msg);
-    if (!target) {
-      return bot.sendMessage(chatId, "Reply to a message or mention a user.");
-    }
-
-    if (isOwner(target)) {
-      return bot.sendMessage(chatId, getLangReply(GAY_OWNER_REPLIES, senderLanguage));
-    }
-
-    const targetLang = target.language_code || senderLanguage;
-    const displayName = getDisplayName(target);
-    const insult = getLangReply(GAY_REPLIES, targetLang);
-    bot.sendMessage(chatId, `${displayName} — ${insult}`);
-  });
-});
-
-bot.onText(/^\/ntm(@\w+)?/i, async (msg) => {
-  const chatId = msg.chat.id;
-  const senderLanguage = msg.from.language_code;
-
-  const target = await getTargetUser(msg);
-  if (!target) {
-    return bot.sendMessage(chatId, "Reply to a message or mention a user.");
-  }
-
-  if (isOwner(target)) {
-    return bot.sendMessage(chatId, getDadReply(senderLanguage));
-  }
-
-  const displayName = getDisplayName(target);
-  bot.sendMessage(chatId, `${displayName} — Nik ta mère 🤌`);
-});
-
-bot.onText(/^\/fu(@\w+)?/i, async (msg) => {
-  const chatId = msg.chat.id;
-  const senderLanguage = msg.from.language_code;
-
-  const target = await getTargetUser(msg);
-  if (!target) {
-    return bot.sendMessage(chatId, "Reply to a message or mention a user.");
-  }
-
-  if (isOwner(target)) {
-    return bot.sendMessage(chatId, getDadReply(senderLanguage));
-  }
-
-  const targetLang = target.language_code || senderLanguage;
-  const displayName = getDisplayName(target);
-  const reply = getLangReply(FU_REPLIES, targetLang);
-  bot.sendMessage(chatId, `${displayName} — ${reply}`);
-});
-
-bot.onText(/^\/mgd(@\w+)?/i, async (msg) => {
-  const chatId = msg.chat.id;
-  const senderLanguage = msg.from.language_code;
-  bot.sendMessage(chatId, getLangReply(MGD_REPLIES, senderLanguage));
-});
-
-const UNMUTE_COMMANDS = [
-  { cmd: "talk",  reply: "You may talk but you better stay respectful 🙏" },
-  { cmd: "parle", reply: "Parle en restant respectueux 🙏"                },
-];
-
-UNMUTE_COMMANDS.forEach(({ cmd, reply }) => {
-  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
-    const chatId = msg.chat.id;
-    const senderId = msg.from.id;
-
-    if (msg.chat.type === "private") {
-      return bot.sendMessage(chatId, "This command only works in groups.");
-    }
-
-    const isAdmin = await isBotAdmin(chatId);
-    if (!isAdmin) {
-      return bot.sendMessage(chatId, "I need to be an admin to unmute users.");
-    }
-
-    const adminCheck = await senderIsAdmin(chatId, senderId);
-    if (!adminCheck && senderId !== OWNER_ID) {
-      return bot.sendMessage(chatId, "Only admins can unmute users.");
-    }
-
-    const target = await getTargetUser(msg);
-    if (!target) {
-      return bot.sendMessage(chatId, "Reply to a message or mention a user to unmute them.");
-    }
-
-    if (!target.id) {
-      return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
-    }
-
-    try {
-      await unmuteUser(chatId, target.id);
-      bot.sendMessage(chatId, `🔊 ${getDisplayName(target)} — ${reply}`);
-    } catch (err) {
-      console.error(`${cmd} error:`, err.message);
-      bot.sendMessage(chatId, "Failed to unmute user. Check my permissions.");
-    }
-  });
-});
-
-const STINK_REPLIES = {
-  fr: "Tu pues, va prendre ta douche 🚿",
-  en: "You stink, go take a shower 🚿",
-  es: "Hueles mal, ve a ducharte 🚿",
-  de: "Du stinkst, geh duschen 🚿",
-  ar: "انت تنتن، روح اتحمم 🚿",
-  pt: "Você cheira mal, vai tomar banho 🚿",
-  it: "Puzzi, vai a farti una doccia 🚿",
-  ru: "Ты воняешь, иди мойся 🚿",
-  nl: "Je stinkt, ga douchen 🚿",
-  tr: "Kokuyorsun, git duş al 🚿",
-  pl: "Śmierdzisz, idź się umyć 🚿",
-  zh: "你臭，去洗澡 🚿",
-  ja: "臭いから風呂入れ 🚿",
-  ko: "너 냄새 나, 가서 씻어 🚿",
-  hi: "तू बदबू मार रहा है, जा नहा 🚿",
-  ro: "Miroși urât, du-te la duș 🚿",
-  sv: "Du luktar, gå och duscha 🚿",
-  da: "Du lugter, gå og brus 🚿",
-  no: "Du lukter, gå og dusj 🚿",
-  fi: "Haiset, mene suihkuun 🚿",
-  hu: "Büdös vagy, menj zuhanyozni 🚿",
-  cs: "Smrdíš, jdi se sprchovat 🚿",
-  sk: "Smrdíš, choď sa osprchovať 🚿",
-  bg: "Вонееш, иди се изкъпи 🚿",
-  uk: "Ти смердиш, іди митися 🚿",
-  el: "Βρωμάς, πήγαινε να κάνεις μπάνιο 🚿",
-  he: "אתה מסריח, לך להתקלח 🚿",
-  id: "Kamu bau, pergi mandi 🚿",
-  ms: "Kau busuk, pergi mandi 🚿",
-  th: "แกเหม็น ไปอาบน้ำซะ 🚿",
-  vi: "Mày hôi lắm, đi tắm đi 🚿",
-};
+}
 
 async function kickUser(chatId, userId) {
   await bot.banChatMember(chatId, userId);
@@ -645,6 +424,254 @@ async function checkAdminAndTarget(msg, commandName) {
   return target;
 }
 
+MUTE_COMMANDS.forEach(({ cmd, reply }) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const senderId = msg.from.id;
+    const senderLanguage = msg.from.language_code;
+    const duration = parseDuration(msg.text || "");
+    const durationLabel = formatDuration(duration);
+
+    if (msg.chat.type === "private") {
+      const target = await getTargetUser(msg);
+      if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user to use this command.");
+      if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+      return bot.sendMessage(chatId, "This mute command only works in groups.");
+    }
+
+    const isAdmin = await isBotAdmin(chatId);
+    if (!isAdmin) return bot.sendMessage(chatId, "I need to be an admin with permission to restrict users to mute people.");
+
+    const target = await getTargetUser(msg);
+    if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user to mute them.");
+    if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+    if (target.id === senderId) return bot.sendMessage(chatId, "You can't mute yourself!");
+
+    try {
+      const me = await bot.getMe();
+      if (target.id === me.id) return bot.sendMessage(chatId, "I can't mute myself!");
+    } catch {}
+
+    if (!target.id) return bot.sendMessage(chatId, "Could not find user to mute. Make sure they have interacted in this group.");
+
+    try {
+      const adminCheck = await senderIsAdmin(chatId, senderId);
+      if (!adminCheck && senderId !== OWNER_ID) return bot.sendMessage(chatId, "Only admins can use mute commands.");
+
+      await muteUser(chatId, target.id, duration);
+      bot.sendMessage(chatId, `🔇 ${getDisplayName(target)} — ${reply} [${durationLabel}]`);
+    } catch (err) {
+      console.error("Mute error:", err.message);
+      bot.sendMessage(chatId, "Failed to mute user. Make sure I have the right permissions.");
+    }
+  });
+});
+
+OWNER_COMMANDS.forEach((cmd) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    bot.sendMessage(chatId, `👑 That's ${OWNER_USERNAME} — the boss, the legend, the king!`);
+  });
+});
+
+bot.onText(/^\/levelup(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderId = msg.from.id;
+
+  if (msg.chat.type === "private") return bot.sendMessage(chatId, "This command only works in groups.");
+
+  const isAdmin = await isBotAdmin(chatId);
+  if (!isAdmin) return bot.sendMessage(chatId, "I need to be an admin to promote users.");
+
+  const adminCheck = await senderIsAdmin(chatId, senderId);
+  if (!adminCheck && senderId !== OWNER_ID) return bot.sendMessage(chatId, "Only admins can use /levelup.");
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user to promote them.");
+  if (!target.id) return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
+
+  try {
+    await bot.promoteChatMember(chatId, target.id, {
+      can_manage_chat: true,
+      can_delete_messages: true,
+      can_restrict_members: true,
+      can_pin_messages: true,
+      can_manage_video_chats: false,
+      can_post_messages: false,
+      can_edit_messages: false,
+      can_promote_members: false,
+    });
+
+    try {
+      await bot.setChatAdministratorCustomTitle(chatId, target.id, "Casper's VIP");
+    } catch {}
+
+    bot.sendMessage(chatId, `⬆️ ${getDisplayName(target)} — You are now Casper's VIP member, Protection Added 👑`);
+  } catch (err) {
+    console.error("Levelup error:", err.message);
+    bot.sendMessage(chatId, "Failed to promote user. Make sure I have admin promotion rights.");
+  }
+});
+
+["leveldown", "assistoi"].forEach((cmd) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const target = await checkAdminAndTarget(msg, cmd);
+    if (!target) return;
+
+    const displayName = getDisplayName(target);
+    try {
+      await demoteUser(chatId, target.id);
+      const reply = cmd === "assistoi"
+        ? `🐕 ${displayName} — Assis toi, bon chien.`
+        : `⬇️ ${displayName} — You are no longer Casper's VIP member. No more protection for you.`;
+      bot.sendMessage(chatId, reply);
+    } catch (err) {
+      console.error(`${cmd} error:`, err.message);
+      bot.sendMessage(chatId, "Failed to demote user. Make sure I have admin promotion rights.");
+    }
+  });
+});
+
+const UNMUTE_COMMANDS = [
+  { cmd: "talk",  reply: "You may talk but you better stay respectful 🙏" },
+  { cmd: "parle", reply: "Parle en restant respectueux 🙏"                },
+];
+
+UNMUTE_COMMANDS.forEach(({ cmd, reply }) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const senderId = msg.from.id;
+
+    if (msg.chat.type === "private") return bot.sendMessage(chatId, "This command only works in groups.");
+
+    const isAdmin = await isBotAdmin(chatId);
+    if (!isAdmin) return bot.sendMessage(chatId, "I need to be an admin to unmute users.");
+
+    const adminCheck = await senderIsAdmin(chatId, senderId);
+    if (!adminCheck && senderId !== OWNER_ID) return bot.sendMessage(chatId, "Only admins can unmute users.");
+
+    const target = await getTargetUser(msg);
+    if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user to unmute them.");
+    if (!target.id) return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
+
+    try {
+      await unmuteUser(chatId, target.id);
+      bot.sendMessage(chatId, `🔊 ${getDisplayName(target)} — ${reply}`);
+    } catch (err) {
+      console.error(`${cmd} error:`, err.message);
+      bot.sendMessage(chatId, "Failed to unmute user. Check my permissions.");
+    }
+  });
+});
+
+bot.onText(/^\/vio(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderId = msg.from.id;
+  const senderLanguage = msg.from.language_code;
+
+  if (msg.chat.type === "private") return bot.sendMessage(chatId, "/vio only works in groups.");
+
+  const isAdmin = await isBotAdmin(chatId);
+  if (!isAdmin) return bot.sendMessage(chatId, "I need to be an admin to use this command.");
+
+  const adminCheck = await senderIsAdmin(chatId, senderId);
+  if (!adminCheck && senderId !== OWNER_ID) return bot.sendMessage(chatId, "Only admins can use this command.");
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (!target.id) return bot.sendMessage(chatId, "Could not find user. Make sure they have interacted in this group.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  try {
+    await muteUser(chatId, target.id, 0);
+    bot.sendMessage(chatId, `🔇 ${getDisplayName(target)} — t un enfant de viole, ta pas le droit de parler 🚫 [permanent]`);
+  } catch (err) {
+    console.error("vio error:", err.message);
+    bot.sendMessage(chatId, "Failed to mute user. Check my permissions.");
+  }
+});
+
+["gay", "lesbien"].forEach((cmd) => {
+  bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
+    const chatId = msg.chat.id;
+    const senderLanguage = msg.from.language_code;
+
+    const target = await getTargetUser(msg);
+    if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+    if (isOwner(target)) return bot.sendMessage(chatId, getLangReply(GAY_OWNER_REPLIES, senderLanguage));
+
+    const targetLang = target.language_code || senderLanguage;
+    bot.sendMessage(chatId, `${getDisplayName(target)} — ${getLangReply(GAY_REPLIES, targetLang)}`);
+  });
+});
+
+bot.onText(/^\/ntm(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderLanguage = msg.from.language_code;
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  bot.sendMessage(chatId, `${getDisplayName(target)} — Nik ta mère 🤌`);
+});
+
+bot.onText(/^\/fu(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderLanguage = msg.from.language_code;
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  const targetLang = target.language_code || senderLanguage;
+  bot.sendMessage(chatId, `${getDisplayName(target)} — ${getLangReply(FU_REPLIES, targetLang)}`);
+});
+
+bot.onText(/^\/mgd(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  bot.sendMessage(chatId, getLangReply(MGD_REPLIES, msg.from.language_code));
+});
+
+bot.onText(/^\/pussy(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderLanguage = msg.from.language_code;
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  bot.sendMessage(chatId, `${getDisplayName(target)} — you're a wet coochie, you don't have the balls to do what needs to be done 🐱`);
+});
+
+bot.onText(/^\/shifta(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderLanguage = msg.from.language_code;
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  bot.sendMessage(chatId, `${getDisplayName(target)} — va fr ton shift vielle p*te expiré 🧹`);
+});
+
+bot.onText(/^\/cap(@\w+)?/i, async (msg) => {
+  const chatId = msg.chat.id;
+  const senderLanguage = msg.from.language_code;
+
+  const target = await getTargetUser(msg);
+  if (!target) return bot.sendMessage(chatId, "Reply to a message or mention a user.");
+  if (isOwner(target)) return bot.sendMessage(chatId, getDadReply(senderLanguage));
+
+  const targetLang = (target.language_code || senderLanguage || "en").toLowerCase().split("-")[0];
+  const capReply = targetLang === "fr"
+    ? "tyl pti mytho 🧢"
+    : "Stop the rap cap, you ain't all that 🧢";
+
+  bot.sendMessage(chatId, `${getDisplayName(target)} — ${capReply}`);
+});
+
 ["sort", "getout"].forEach((cmd) => {
   bot.onText(new RegExp(`^/${cmd}(@\\w+)?`, "i"), async (msg) => {
     const chatId = msg.chat.id;
@@ -666,13 +693,9 @@ bot.onText(/^\/decawlis(@\w+)?/i, async (msg) => {
   const target = await checkAdminAndTarget(msg, "decawlis");
   if (!target) return;
 
-  const targetLang = target.language_code || msg.from.language_code;
-  const stinkMsg = getLangReply(STINK_REPLIES, targetLang);
-  const displayName = getDisplayName(target);
-
   try {
     await kickUser(chatId, target.id);
-    bot.sendMessage(chatId, `👢 ${displayName} — Ta gueule pu la marde, va te brosser la yeule 🪥🤮`);
+    bot.sendMessage(chatId, `👢 ${getDisplayName(target)} — Ta gueule pu la marde, va te brosser la yeule 🪥🤮`);
   } catch (err) {
     console.error("decawlis error:", err.message);
     bot.sendMessage(chatId, "Failed to kick user. Check my permissions.");
@@ -685,10 +708,9 @@ bot.onText(/^\/decawlis(@\w+)?/i, async (msg) => {
     const target = await checkAdminAndTarget(msg, cmd);
     if (!target) return;
 
-    const displayName = getDisplayName(target);
     try {
       await banUser(chatId, target.id);
-      bot.sendMessage(chatId, `🔨 ${displayName} — vazi niquer ta douce 🖕`);
+      bot.sendMessage(chatId, `🔨 ${getDisplayName(target)} — vazi niquer ta douce 🖕`);
     } catch (err) {
       console.error(`${cmd} error:`, err.message);
       bot.sendMessage(chatId, "Failed to ban user. Check my permissions.");
@@ -701,10 +723,9 @@ bot.onText(/^\/ciao(@\w+)?/i, async (msg) => {
   const target = await checkAdminAndTarget(msg, "ciao");
   if (!target) return;
 
-  const displayName = getDisplayName(target);
   try {
     await banUser(chatId, target.id);
-    bot.sendMessage(chatId, `🚫 ${displayName} — CIAO PER SEMPRE 👋`);
+    bot.sendMessage(chatId, `🚫 ${getDisplayName(target)} — CIAO PER SEMPRE 👋`);
   } catch (err) {
     console.error("ciao error:", err.message);
     bot.sendMessage(chatId, "Failed to ban user. Check my permissions.");
@@ -715,70 +736,71 @@ bot.onText(/^\/help(@\w+)?/i, async (msg) => {
   const chatId = msg.chat.id;
 
   if (msg.chat.type !== "private") {
-    try {
-      await bot.deleteMessage(chatId, msg.message_id);
-    } catch {}
+    try { await bot.deleteMessage(chatId, msg.message_id); } catch {}
     return bot.sendMessage(chatId, "📬 Send me /help in private chat to see all available commands.");
   }
 
   const helpText = `👑 <b>Casper's Bot — All Commands</b>
-<i>Reply to a message or @mention a user to target them.</i>
+<i>Reply to a message or @mention a user to target them.
+Add a duration after any mute command: 30m, 2h, 3d, 1w, 1mo, 1y (default: 1h)</i>
 
 ━━━━━━━━━━━━━━━━━━━━━
 🔇 <b>MUTE COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/shutup — "Shut Your Stinkin Mouth" — mutes for 1 hour
-/shush — "Stop Yappin" — mutes for 1 hour
-/ftg — "Ferme Ta Gueule big" — mutes for 1 hour
-/bec — "Aie Bec!" — mutes for 1 hour
-/stopbarking — "Stop Barking Bitch" — mutes for 1 hour
-/artdejapper — "Arrete d'aboyer ptit chiwawa" — mutes for 1 hour
-/sybau — "Shut Your Bitch Ahhh Up" — mutes for 1 hour
+/shutup — "Shut Your Stinkin Mouth" — mutes (default 1h)
+/shush — "Stop Yappin" — mutes
+/ftg — "Ferme Ta Gueule big" — mutes
+/bec — "Aie Bec!" — mutes
+/stopbarking — "Stop Barking Bitch" — mutes
+/artdejapper — "Arrete d'aboyer ptit chiwawa" — mutes
+/sybau — "Shut Your Bitch Ahhh Up" — mutes
+/goofy — "You're Gay, you can't talk faggot" — mutes
+/keh — "ferme ta jgole va shifter ptite sharmouta" — mutes
+/vio — "t un enfant de viole, ta pas le droit de parler" — <b>permanent mute</b>
 
 ━━━━━━━━━━━━━━━━━━━━━
 🔊 <b>UNMUTE COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/talk — Unmutes the target &amp; says "You may talk but you better stay respectful"
-/parle — Unmutes the target &amp; says "Parle en restant respectueux"
+/talk — Unmutes &amp; says "You may talk but you better stay respectful"
+/parle — Unmutes &amp; says "Parle en restant respectueux"
 
 ━━━━━━━━━━━━━━━━━━━━━
 👢 <b>KICK COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/sort — Kicks the target &amp; says "Get Lost Bouzin Senti 🤢" (can rejoin)
-/getout — Kicks the target &amp; says "Get Lost Bouzin Senti 🤢" (can rejoin)
-/decawlis — Kicks the target &amp; says "Ta gueule pu la marde, va te brosser la yeule 🪥🤮"
+/sort — Kicks &amp; says "Get Lost Bouzin Senti 🤢" (can rejoin)
+/getout — Kicks &amp; says "Get Lost Bouzin Senti 🤢" (can rejoin)
+/decawlis — Kicks &amp; says "Ta gueule pu la marde, va te brosser la yeule"
 
 ━━━━━━━━━━━━━━━━━━━━━
 🔨 <b>BAN COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/vazintm — Permanently bans the target &amp; says "vazi niquer ta douce 🖕"
-/bouge — Permanently bans the target &amp; says "vazi niquer ta douce 🖕"
-/ciao — Permanently bans the target &amp; says "CIAO PER SEMPRE 👋"
+/vazintm — Permanently bans &amp; says "vazi niquer ta douce 🖕"
+/bouge — Permanently bans &amp; says "vazi niquer ta douce 🖕"
+/ciao — Permanently bans &amp; says "CIAO PER SEMPRE 👋"
 
 ━━━━━━━━━━━━━━━━━━━━━
-⬆️ <b>PROMOTE</b>
+⬆️ <b>ADMIN COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/levelup — Gives the target basic admin rights with the title "Casper's Member" 👑
+/levelup — Promotes to admin with "Casper's VIP" title &amp; says "You are now Casper's VIP member, Protection Added"
+/leveldown — Demotes from admin &amp; says "You are no longer Casper's VIP member"
+/assistoi — Demotes from admin &amp; says "Assis toi, bon chien 🐕"
 
 ━━━━━━━━━━━━━━━━━━━━━
 😂 <b>FUN COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/gay — Calls the target a faggot in their own language 🏳️‍🌈
-/lesbien — Same as /gay 🏳️‍🌈
-/ntm — Sends "Nik ta mère 🤌" to the target
-/fu — Tells the target to f*ck themselves, in their own language 🍑
-/mgd — Sends "Mtl Groups Destroyed Owner is a small dick 🐀 Rat" in the sender's language
+/gay — Calls target a faggot in their language 🏳️‍🌈
+/lesbien — Same as /gay
+/ntm — "Nik ta mère 🤌"
+/fu — Tells target to f*ck themselves in their language 🍑
+/pussy — "you're a wet coochie, you don't have the balls"
+/shifta — "va fr ton shift vielle p*te expiré" (no mute)
+/cap — "Stop the rap cap" / "tyl pti mytho" based on language 🧢
+/mgd — "Mtl Groups Destroyed Owner is a small dick 🐀 Rat" in sender's language
 
 ━━━━━━━━━━━━━━━━━━━━━
 👑 <b>OWNER COMMANDS</b>
 ━━━━━━━━━━━━━━━━━━━━━
-/papa — Mentions the boss @casperthe6ix
-/pere — Mentions the boss @casperthe6ix
-/boss — Mentions the boss @casperthe6ix
-/patron — Mentions the boss @casperthe6ix
-/chef — Mentions the boss @casperthe6ix
-/owner — Mentions the boss @casperthe6ix
-/roi — Mentions the boss @casperthe6ix
+/papa /pere /boss /patron /chef /owner /roi /king — Mentions the boss @casperthe6ix
 
 ━━━━━━━━━━━━━━━━━━━━━
 ℹ️ <b>INFO</b>
@@ -786,7 +808,7 @@ bot.onText(/^\/help(@\w+)?/i, async (msg) => {
 /help — Shows this command list (private chat only)
 
 <i>⚠️ Owner protection active — no command works against @casperthe6ix.
-Mute/kick/ban commands require the bot to be admin in the group.</i>`;
+Mute/kick/ban/admin commands require the bot to be admin in the group.</i>`;
 
   bot.sendMessage(chatId, helpText, { parse_mode: "HTML" });
 });
