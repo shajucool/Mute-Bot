@@ -1,7 +1,4 @@
 import TelegramBot from "node-telegram-bot-api";
-import { keepAlive } from "./keepAlive.js";
-
-keepAlive();
 
 const BOT_TOKEN = "8643641206:AAEslddAvuVgxAItc4oGI5uqotrnyY-WdUw";
 const OWNER_ID = 7109454163;
